@@ -1,7 +1,7 @@
 import { handle, requireUser, requireEnrolled, HttpError } from '@/lib/server';
 import { quizFromSegments } from '@/lib/ai';
 
-export const maxDuration = 30;
+export const maxDuration = 120;
 
 // 根據學生自己的一則或多則提問（引用到的片段）出模擬題。不算進每日提問額度。
 export const POST = handle(async (req) => {
