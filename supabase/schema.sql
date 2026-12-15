@@ -156,3 +156,6 @@ grant select on all tables in schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to service_role;
 grant execute on all functions in schema public to authenticated, service_role;
+
+-- 模擬題：存下 AI 出的題目，讓學生之後可以在「模擬題紀錄」重新打開
+alter table public.questions add column if not exists quiz jsonb;
