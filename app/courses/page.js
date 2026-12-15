@@ -107,7 +107,7 @@ export default function Overview() {
                     <b>{q.question}</b>
                     <small>{courseTitle(q.course_id)} · {dayLabel(q.created_at)}</small>
                   </div>
-                  <Link className="btnlink sm" href={`/courses/${q.course_id}`}>去練習</Link>
+                  <Link className="btnlink sm" href={`/courses/quizzes?open=${q.id}`}>去練習</Link>
                 </li>
               ))}
             </ul>
