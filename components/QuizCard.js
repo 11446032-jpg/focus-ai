@@ -4,8 +4,10 @@ import { mmss } from '@/lib/youtube';
 
 const IDLE_SEC = 300; // 5 分鐘沒動作就關閉
 
-// 模擬題卡片：答完顯示分數和「關閉」按鈕；還沒答完時 5 分鐘沒動作自動關閉
-export default function QuizCard({ items, titleOf, onJump, onClose }) {
+// 模擬題卡片：答完顯示分數和「關閉」按鈕。
+// timed=true（課程頁）：還沒答完時 5 分鐘沒動作自動關閉
+// timed=false（模擬題紀錄頁）：不限時間，隨時可以關閉
+export default function QuizCard({ items, titleOf, onJump, onClose, timed = true }) {
   const [picked, setPicked] = useState(items.map(() => null));
   const [left, setLeft] = useState(IDLE_SEC);
   const deadline = useRef(Date.now() + IDLE_SEC * 1000);
@@ -14,7 +16,7 @@ export default function QuizCard({ items, titleOf, onJump, onClose }) {
   const answered = picked.filter((p) => p !== null).length;
 
   useEffect(() => {
-    if (done) return undefined;
+    if (done || !timed) return undefined;
     const reset = () => { deadline.current = Date.now() + IDLE_SEC * 1000; setLeft(IDLE_SEC); };
     const evs = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
     evs.forEach((ev) => document.addEventListener(ev, reset, { capture: true, passive: true }));
@@ -24,14 +26,16 @@ export default function QuizCard({ items, titleOf, onJump, onClose }) {
       else setLeft(s);
     }, 1000);
     return () => { evs.forEach((ev) => document.removeEventListener(ev, reset, { capture: true })); clearInterval(iv); };
-  }, [done, answered, right, items.length, onClose]);
+  }, [done, timed, answered, right, items.length, onClose]);
 
   return (
     <div className="ai quiz">
       <p>
         <b>模擬題 {items.length} 題</b><br />
         <span className="left">
-          {done ? '全部答完了，看完每題的解析再按下面的「關閉」' : <><span className="idle">{mmss(left)}</span> 內沒有任何動作就會自動關閉</>}
+          {done ? '全部答完了，看完每題的解析再按下面的「關閉」'
+            : timed ? <><span className="idle">{mmss(left)}</span> 內沒有任何動作就會自動關閉</>
+            : '沒有時間限制，慢慢作答；隨時可以按下面的「關閉」收起來'}
         </span>
       </p>
       {items.map((x, k) => (
@@ -54,10 +58,10 @@ export default function QuizCard({ items, titleOf, onJump, onClose }) {
           )}
         </div>
       ))}
-      {done && (
+      {(done || !timed) && (
         <div className="fin">
-          <p className="score num">答對 {right} / {items.length}</p>
-          <button className="pri" onClick={() => onClose('done', { answered, right, total: items.length })}>關閉</button>
+          <p className="score num">{done ? `答對 ${right} / ${items.length}` : `已作答 ${answered} / ${items.length}`}</p>
+          <button className="pri" onClick={() => onClose(done ? 'done' : 'manual', { answered, right, total: items.length })}>關閉</button>
         </div>
       )}
     </div>
