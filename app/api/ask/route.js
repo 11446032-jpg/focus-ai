@@ -4,9 +4,10 @@ import { embed, answerFromSegments } from '@/lib/ai';
 export const maxDuration = 120;
 const THRESHOLD = Number(process.env.SIMILARITY_THRESHOLD || 0.5);
 
+// 只計算今天「成功回答」的題數；出錯、或影片沒講到而拒答的，都不扣額度
 async function usedToday(db, studentId) {
   const { count } = await db.from('questions').select('id', { count: 'exact', head: true })
-    .eq('student_id', studentId).gte('created_at', startOfTodayTaipei());
+    .eq('student_id', studentId).eq('status', 'answered').gte('created_at', startOfTodayTaipei());
   return count || 0;
 }
 
@@ -56,7 +57,7 @@ export const POST = handle(async (req) => {
     }
   }
 
-  // 6. 存紀錄（同時也算進今天的額度）
+  // 6. 存紀錄（只有 answered 會算進今天的額度）
   const { data: saved, error: e2 } = await db.from('questions')
     .insert({ student_id: profile.id, course_id: courseId, question: q, answer, status, sources })
     .select().single();
@@ -64,7 +65,7 @@ export const POST = handle(async (req) => {
 
   return Response.json({
     question: saved,
-    remaining: Math.max(0, DAILY_LIMIT - used - 1),
+    remaining: Math.max(0, DAILY_LIMIT - used - (status === 'answered' ? 1 : 0)),
     debug: (matches || []).slice(0, 3).map((m) => ({ text: m.text.slice(0, 40), start_sec: m.start_sec, similarity: m.similarity })),
     threshold: THRESHOLD,
   });
