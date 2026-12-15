@@ -1,7 +1,7 @@
 import { handle, requireUser, requireOwnCourse, HttpError } from '@/lib/server';
 import { processVideo } from '@/lib/pipeline';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // 重新處理失敗的影片
 export const POST = handle(async (req, ctx) => {
