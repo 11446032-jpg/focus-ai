@@ -36,7 +36,11 @@ export default function CoursePage() {
       if (!c) return;
       const { data: vs } = await supabase.from('videos').select('*').eq('course_id', id).eq('status', 'completed').order('created_at');
       setVideos(vs || []);
-      setVid((vs || [])[0]?.id || null);
+      // 從紀錄頁或影片庫進來：?v=影片&t=秒數，直接切到那支影片並跳到那一秒
+      const qp = new URLSearchParams(window.location.search);
+      const want = (vs || []).find((v) => v.id === qp.get('v'));
+      if (want && qp.get('t')) pendingSeek.current = Number(qp.get('t')) || 0;
+      setVid(want?.id || (vs || [])[0]?.id || null);
       const { data: sv } = await supabase.from('questions').select('id, sources').eq('course_id', id).eq('student_id', me.id).eq('practice', 'later');
       setSaved(sv || []);
       try { setQuota(await api('/api/ask')); } catch { /* 略過 */ }
@@ -66,8 +70,13 @@ export default function CoursePage() {
   useEffect(() => {
     if (pendingSeek.current === null) return;
     const sec = pendingSeek.current;
-    const t = setTimeout(() => { playerRef.current?.seek(sec); pendingSeek.current = null; }, 1500);
-    return () => clearTimeout(t);
+    // 播放器還沒準備好就每 0.3 秒再試一次，最多 10 秒
+    let tries = 0;
+    const iv = setInterval(() => {
+      tries += 1;
+      if (playerRef.current?.seek(sec) || tries > 33) { clearInterval(iv); pendingSeek.current = null; }
+    }, 300);
+    return () => clearInterval(iv);
   }, [vid]);
 
   // 紅色記號：這支影片被 AI 回答引用過的位置
