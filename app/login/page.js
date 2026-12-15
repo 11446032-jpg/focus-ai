@@ -105,22 +105,14 @@ export default function LoginPage() {
 
       <section className="auth-right">
         <div className="auth-intro">
-          <p className="auth-kicker">FocusFlow AI · 課程影片問答</p>
-          <h2>讓每一支課程影片，<br />都能回答你的問題</h2>
-          <p className="auth-lead">用一句話發問，系統從老師的影片找出講解片段，AI 只根據片段回答，再帶你跳回那一段。影片沒講過的，它不亂答。</p>
-
-          <div className="auth-demo" aria-hidden="true">
-            <div className="demo-screen"><span>第 3 週：導數的定義</span></div>
-            <div className="demo-track"><i style={{ width: '42%' }}></i><b style={{ left: '24%' }}></b><b style={{ left: '42%' }}></b></div>
-            <div className="demo-q">f(x)=x² 的導數怎麼算？</div>
-            <div className="demo-a">用導數定義取極限，得到 f′(x)=2x［1］<em>03:25–04:10</em></div>
+          <p className="auth-kicker">FOCUSFLOW AI</p>
+          <h2>讓影片<br /><span>回答你</span></h2>
+          <p className="auth-lead">對老師的課程影片提問，AI 只根據影片回答，<br />再帶你跳回講解的那一段。</p>
+          <div className="auth-tags">
+            <span><b>AI</b>影片問答</span>
+            <span><b>⏱</b>時間點跳轉</span>
+            <span><b>✎</b>模擬題</span>
           </div>
-
-          <ul className="auth-feats">
-            <li><b>AI 影片問答</b><span>每個回答都附來源片段，不會跟課堂說法不一樣</span></li>
-            <li><b>點時間點就跳轉</b><span>不用再拖進度條找，直接回到老師講解的地方</span></li>
-            <li><b>模擬題練習</b><span>問完馬上做 3 題，或保留到看完整支影片再練</span></li>
-          </ul>
         </div>
       </section>
     </div>
