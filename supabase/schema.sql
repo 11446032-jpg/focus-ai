@@ -147,3 +147,12 @@ drop policy if exists "read own or my course questions" on questions;
 create policy "read own or my course questions" on questions for select using (
   student_id = auth.uid() or owns_course(course_id)
 );
+
+-- ---------- 讓網站能透過 API 存取資料表 ----------
+-- 新版 Supabase 預設不開放 API 存取新資料表，要自己授權。
+-- 前端（authenticated）只能讀，而且能讀哪些列仍由上面的 RLS 決定；寫入一律走後端（service_role）。
+grant usage on schema public to authenticated, service_role;
+grant select on all tables in schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to authenticated, service_role;
