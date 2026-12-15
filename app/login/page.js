@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { homeOf } from '@/lib/useProfile';
+import { Student, Teacher, useMouse } from '@/components/Mascots';
+import './login.css';
 
 export default function LoginPage() {
   const router = useRouter();
+  const mouse = useMouse();
   const [mode, setMode] = useState('login'); // login | signup | forgot
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [pwFocus, setPwFocus] = useState(false);
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,6 +30,8 @@ export default function LoginPage() {
     const { data: p } = await supabase.from('profiles').select('role').eq('id', uid).single();
     router.replace(homeOf(p));
   }
+
+  const switchMode = (m) => { setMode(m); setErr(''); setOk(''); };
 
   async function submit(e) {
     e.preventDefault();
@@ -55,30 +61,68 @@ export default function LoginPage() {
     }
   }
 
-  const title = { login: '登入', signup: '學生註冊', forgot: '忘記密碼' }[mode];
+  const title = { login: '歡迎回來', signup: '學生註冊', forgot: '忘記密碼' }[mode];
+  const sub = {
+    login: '老師和學生都從這裡登入，系統會自動帶你到對應的頁面。',
+    signup: '只開放學生註冊。註冊後請老師用你的 Email 把你加進課程。',
+    forgot: '輸入註冊時的 Email，我們會寄重設密碼的連結給你。',
+  }[mode];
+
   return (
-    <div className="center">
-      <h1>{title}</h1>
-      <p className="left" style={{ marginBottom: 20 }}>
-        {mode === 'signup' ? '只開放學生註冊。註冊後請老師用你的 Email 把你加進課程。' : mode === 'forgot' ? '輸入註冊時的 Email，我們會寄重設密碼的連結給你。' : '老師和學生都從這裡登入，系統會自動帶你到對應的頁面。'}
-      </p>
-      <form onSubmit={submit}>
-        {mode === 'signup' && (
-          <div className="field"><label htmlFor="name">姓名</label><input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
-        )}
-        <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>
-        {mode !== 'forgot' && (
-          <div className="field"><label htmlFor="pw">密碼{mode === 'signup' ? '（至少 8 個字元）' : ''}</label><input id="pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /></div>
-        )}
-        <div className="err">{err}</div>
-        <div className="msg-ok">{ok}</div>
-        <button className="pri" style={{ width: '100%' }} disabled={busy}>{busy ? '處理中…' : title}</button>
-      </form>
-      <div className="row-actions" style={{ marginTop: 16, justifyContent: 'center' }}>
-        {mode !== 'login' && <button className="link" onClick={() => { setMode('login'); setErr(''); setOk(''); }}>回到登入</button>}
-        {mode !== 'signup' && <button className="link" onClick={() => { setMode('signup'); setErr(''); setOk(''); }}>沒有帳號？學生註冊</button>}
-        {mode === 'login' && <button className="link" onClick={() => { setMode('forgot'); setErr(''); setOk(''); }}>忘記密碼？</button>}
-      </div>
+    <div className="auth">
+      <section className="auth-left">
+        <div className="auth-stage">
+          <div className="auth-card">
+            <h1>{title}</h1>
+            <p className="auth-sub">{sub}</p>
+            <form onSubmit={submit}>
+              {mode === 'signup' && (
+                <div className="field"><label htmlFor="name">姓名</label><input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
+              )}
+              <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@school.edu.tw" required /></div>
+              {mode !== 'forgot' && (
+                <div className="field">
+                  <label htmlFor="pw">密碼{mode === 'signup' ? '（至少 8 個字元）' : ''}</label>
+                  <input id="pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setPwFocus(true)} onBlur={() => setPwFocus(false)}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required />
+                </div>
+              )}
+              <div className="err">{err}</div>
+              <div className="msg-ok">{ok}</div>
+              <button className="pri auth-btn" disabled={busy}>{busy ? '處理中…' : { login: '登入', signup: '註冊', forgot: '寄出重設信' }[mode]}</button>
+            </form>
+            <div className="auth-links">
+              {mode !== 'login' && <button className="link" onClick={() => switchMode('login')}>回到登入</button>}
+              {mode !== 'signup' && <button className="link" onClick={() => switchMode('signup')}>沒有帳號？學生註冊</button>}
+              {mode === 'login' && <button className="link" onClick={() => switchMode('forgot')}>忘記密碼？</button>}
+            </div>
+          </div>
+          <div className="mascot-wrap left"><Student mouse={mouse} closed={pwFocus} /><span>學生</span></div>
+          <div className="mascot-wrap right"><Teacher mouse={mouse} closed={pwFocus} /><span>老師</span></div>
+        </div>
+      </section>
+
+      <section className="auth-right">
+        <div className="auth-intro">
+          <p className="auth-kicker">FocusFlow AI · 課程影片問答</p>
+          <h2>讓每一支課程影片，<br />都能回答你的問題</h2>
+          <p className="auth-lead">用一句話發問，系統從老師的影片找出講解片段，AI 只根據片段回答，再帶你跳回那一段。影片沒講過的，它不亂答。</p>
+
+          <div className="auth-demo" aria-hidden="true">
+            <div className="demo-screen"><span>第 3 週：導數的定義</span></div>
+            <div className="demo-track"><i style={{ width: '42%' }}></i><b style={{ left: '24%' }}></b><b style={{ left: '42%' }}></b></div>
+            <div className="demo-q">f(x)=x² 的導數怎麼算？</div>
+            <div className="demo-a">用導數定義取極限，得到 f′(x)=2x［1］<em>03:25–04:10</em></div>
+          </div>
+
+          <ul className="auth-feats">
+            <li><b>AI 影片問答</b><span>每個回答都附來源片段，不會跟課堂說法不一樣</span></li>
+            <li><b>點時間點就跳轉</b><span>不用再拖進度條找，直接回到老師講解的地方</span></li>
+            <li><b>模擬題練習</b><span>問完馬上做 3 題，或保留到看完整支影片再練</span></li>
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }
