@@ -127,6 +127,11 @@ a.src{display:inline-flex;align-items:center;text-decoration:none;font-variant-n
 .quiet{color:var(--quiet)}
 .qact{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 @media(max-width:700px){.qrow{grid-template-columns:minmax(0,1fr)}.qact{justify-content:flex-start}}
+.qrow.open{background:var(--panel)}
+.qact button.sm{min-height:34px;padding:0 14px;font-size:14px;border-radius:999px;white-space:nowrap}
+.qopen{padding:4px 16px 16px;background:var(--panel);border-top:1px dashed var(--line)}
+.qopen .ai{border-radius:14px}
+.qopen .loading{padding:12px 0}
 
 /* 課程頁有選單後，影片＋問答在中等寬度改成上下排 */
 @media(max-width:1000px) and (min-width:901px){.shell .course{grid-template-columns:minmax(0,1fr)}.shell .qa{position:static;max-height:none}}
