@@ -2,7 +2,7 @@ import { handle, requireUser, requireOwnCourse, HttpError } from '@/lib/server';
 import { parseYoutubeId } from '@/lib/youtube';
 import { processVideo, fetchTitle } from '@/lib/pipeline';
 
-export const maxDuration = 60; // 影片處理最多等 60 秒（Vercel 免費方案上限）
+export const maxDuration = 300; // 影片處理最多等 300 秒
 
 // 老師貼 YouTube 連結加入影片，並立刻開始處理（流程 A）
 export const POST = handle(async (req) => {
