@@ -1,7 +1,7 @@
 import { handle, requireUser, requireEnrolled, HttpError, startOfTodayTaipei, DAILY_LIMIT, MAX_QUESTION_CHARS } from '@/lib/server';
 import { embed, answerFromSegments } from '@/lib/ai';
 
-export const maxDuration = 30;
+export const maxDuration = 120;
 const THRESHOLD = Number(process.env.SIMILARITY_THRESHOLD || 0.5);
 
 async function usedToday(db, studentId) {
