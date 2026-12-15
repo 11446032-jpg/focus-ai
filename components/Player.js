@@ -74,7 +74,7 @@ const Player = forwardRef(function Player({ video, pins = [], segments = [], onE
     setJumped(sec);
     setTimeout(() => setJumped((j) => (j === sec ? null : j)), 2500);
   }
-  useImperativeHandle(ref, () => ({ seek: (sec) => seek(sec, true) }));
+  useImperativeHandle(ref, () => ({ seek: (sec) => { if (!player.current || !player.current.seekTo) return false; seek(sec, true); return true; } }));
 
   const total = dur || 1;
   const fracAt = (e) => {
