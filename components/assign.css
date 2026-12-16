@@ -1,0 +1,84 @@
+/* 作業功能（老師出題、學生作答、成績分析）共用樣式 */
+
+/* 數字卡 */
+.as-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 8px}
+.as-stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);position:relative;overflow:hidden}
+.as-stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar,var(--teal))}
+.as-stat .k{font-size:13px;color:var(--quiet)}
+.as-stat .v{font:700 30px/1.2 "Space Grotesk","Noto Sans TC",sans-serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.as-stat .s{font-size:12px;color:var(--quiet)}
+.as-h2{font-size:19px;margin:30px 0 10px}
+.as-letter{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--panel);font-size:13px;font-weight:700;margin-right:10px;flex:none}
+
+/* 老師：出題編輯器 */
+.as-editor{display:flex;flex-direction:column;gap:14px}
+.as-editor h2{margin:0}
+.as-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.as-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--quiet)}
+.as-fields .wide{grid-column:1/-1}
+.as-editor textarea,.as-editor input,.as-editor select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+.as-editor textarea{resize:vertical}
+.as-ai{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--tealbg);border-radius:12px;padding:12px 14px;font-size:14px}
+.as-ai select{width:auto;flex:1;min-width:200px}
+.as-ai span{color:var(--teal);font-weight:700}
+.as-q{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.as-qhead{display:flex;justify-content:space-between;align-items:center}
+.as-opts{display:flex;flex-direction:column;gap:8px}
+.as-opt{display:flex;gap:8px;align-items:center}
+.as-opt input{flex:1}
+.as-pick{width:44px;min-width:44px;height:44px;padding:0;border-radius:10px;font-weight:700}
+.as-opt.right .as-pick{background:var(--teal);border-color:var(--teal);color:#fff}
+.as-opt.right input{border-color:var(--teal)}
+.as-x{width:36px;min-width:36px;height:36px;padding:0;border-radius:8px;color:var(--quiet)}
+.as-qfoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--quiet)}
+.link-btn{background:none;border:0;padding:0;min-height:0;color:var(--teal);font-size:14px;cursor:pointer}
+.link-btn.danger{color:var(--bad)}
+.as-src{font-size:12px;color:var(--teal)}
+.as-save{justify-content:flex-end}
+@media(max-width:700px){.as-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* 老師：每題分析 */
+.as-ana{margin-bottom:12px}
+.as-anahead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.as-qt{margin:0;font-weight:500;line-height:1.6}
+.as-rate{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--quiet)}
+.as-rate.hi{background:var(--tealbg);color:var(--teal)}
+.as-rate.mid{background:var(--warnbg);color:var(--warn)}
+.as-rate.lo{background:var(--badbg);color:var(--bad)}
+.as-bar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(80px,1fr) 96px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.as-blabel{display:flex;align-items:center;min-width:0}
+.as-blabel em{font-style:normal;font-size:12px;color:var(--teal);font-weight:700;margin-left:8px;white-space:nowrap}
+.as-btrack{height:12px;border-radius:6px;background:var(--panel);overflow:hidden}
+.as-btrack i{display:block;height:100%;background:var(--quiet);opacity:.45;border-radius:6px}
+.as-bar.right .as-btrack i{background:var(--teal);opacity:1}
+.as-bar.right .as-letter{background:var(--teal);color:#fff}
+.as-bnum{text-align:right;color:var(--quiet);font-size:13px}
+.as-hint{margin:10px 0 0;font-size:13px;color:var(--bad);background:var(--badbg);border-radius:10px;padding:8px 12px}
+@media(max-width:700px){.as-bar{grid-template-columns:minmax(0,1fr) 80px}.as-btrack{grid-column:1/-1;grid-row:2}}
+
+/* 學生：作業列表 */
+.as-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 48px}
+.as-item{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.as-item .t{font-weight:700}
+.as-item .m{font-size:13px;color:var(--quiet);margin-top:2px}
+.as-item .r{display:flex;gap:10px;align-items:center}
+
+/* 學生：作答 */
+.as-paper{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.as-choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.as-choice{display:flex;align-items:center;text-align:left;justify-content:flex-start;width:100%;min-height:46px;border-radius:10px;padding:8px 12px;font-size:15px}
+.as-choice.sel{border-color:var(--ink);background:var(--panel);font-weight:700}
+.as-choice.sel .as-letter{background:var(--ink);color:var(--bg)}
+.as-choice.ok{border-color:var(--teal);background:var(--tealbg);color:var(--teal)}
+.as-choice.ok .as-letter{background:var(--teal);color:#fff}
+.as-choice.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.as-choice:disabled{opacity:1;cursor:default}
+.as-fb{margin:10px 0 0;font-size:14px;color:var(--quiet)}
+.as-submitbar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 18px;margin-bottom:24px}
+.as-result{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-radius:14px;padding:16px 18px;background:var(--tealbg);margin-top:14px}
+.as-big{font:700 34px/1.1 "Space Grotesk","Noto Sans TC",sans-serif;color:var(--teal)}
+.as-warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+
+/* 學生選單上的待繳數字 */
+.snav-badge{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:#fff;display:inline-grid;place-items:center;box-sizing:border-box}
+@media(min-width:901px){.snav.mini .snav-badge{display:none}}
