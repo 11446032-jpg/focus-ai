@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 
 export default function Header() {
   const router = useRouter();
+  const path = usePathname();
   const [me, setMe] = useState(null);
 
   useEffect(() => {
@@ -21,13 +22,13 @@ export default function Header() {
 
   const logout = async () => {
     await supabase.auth.signOut();
-    router.replace('/');
+    router.replace('/login');
   };
 
   return (
     <header className="bar">
       <div className="wrap">
-        <Link href={me ? (me.role === 'teacher' ? '/teacher' : '/courses') : '/'} className="logo" style={{ color: 'inherit', textDecoration: 'none' }}>
+        <Link href={me ? (me.role === 'teacher' ? '/teacher' : '/courses') : '/login'} className="logo" style={{ color: 'inherit', textDecoration: 'none' }}>
           <i></i>FocusFlow
         </Link>
         {me ? (
@@ -35,7 +36,7 @@ export default function Header() {
             <span className="who">{me.name || me.email}（{me.role === 'teacher' ? '老師' : '學生'}）</span>
             <button onClick={logout}>登出</button>
           </>
-        ) : (
+        ) : path !== '/login' && (
           <Link href="/login" className="btnlink">登入</Link>
         )}
       </div>
