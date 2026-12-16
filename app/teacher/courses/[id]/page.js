@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase, api } from '@/lib/supabaseClient';
 import { useProfile } from '@/lib/useProfile';
 import { mmss } from '@/lib/youtube';
+import AssignmentEditor from '@/components/AssignmentEditor';
 
 const STATUS = {
   queued: <span className="tag t-q">待處理</span>,
@@ -31,6 +32,8 @@ export default function TeacherCourse() {
   const [videos, setVideos] = useState([]);
   const [students, setStudents] = useState([]);
   const [log, setLog] = useState([]);
+  const [assigns, setAssigns] = useState([]);
+  const [editing, setEditing] = useState(false);
   const [tab, setTab] = useState('videos');
   const [url, setUrl] = useState('');
   const [email, setEmail] = useState('');
@@ -47,6 +50,7 @@ export default function TeacherCourse() {
       supabase.from('questions').select('*, profiles(email, name)').eq('course_id', id).order('created_at', { ascending: false }).limit(200),
     ]);
     setVideos(vs || []); setStudents(en || []); setLog(qs || []);
+    api(`/api/courses/${id}/assignments`).then((r) => setAssigns(r.items)).catch(() => setAssigns([]));
   }
   useEffect(() => { if (me) load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [me, id]);
 
@@ -95,7 +99,7 @@ export default function TeacherCourse() {
       </div>
       {course.status !== 'published' && <p className="left">草稿狀態的課程學生看不到。影片處理好、學生加好之後記得按「發布課程」。</p>}
       <div className="tabs" role="tablist">
-        {[['videos', '影片'], ['students', '修課學生'], ['log', '問答紀錄']].map(([k, n]) => (
+        {[['videos', '影片'], ['students', '修課學生'], ['assign', '作業'], ['log', '問答紀錄']].map(([k, n]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setErr(''); }}>{n}</button>
         ))}
       </div>
@@ -152,6 +156,44 @@ export default function TeacherCourse() {
             </form>
             <p className="left" style={{ margin: 0 }}>學生要先自己到網站註冊。被移除的學生就看不到這門課，也不能再提問。</p>
           </div>
+        </div>
+      )}
+
+      {tab === 'assign' && (
+        <div style={{ margin: '16px 0 48px' }}>
+          {editing ? (
+            <AssignmentEditor
+              courseId={id}
+              videos={videos.filter((v) => v.status === 'completed')}
+              onCancel={() => setEditing(false)}
+              onSaved={async () => { setEditing(false); await load(); }}
+            />
+          ) : (
+            <div className="box">
+              <div className="row-actions" style={{ justifyContent: 'space-between' }}>
+                <h2 style={{ margin: 0 }}>作業（{assigns.length}）</h2>
+                <button className="pri" onClick={() => setEditing(true)}>＋ 出新作業</button>
+              </div>
+              <p className="left">自己出選擇題，或讓 AI 依影片先出草稿再修改。學生繳交後，點「看結果」可以看到每位學生的分數、每題的選項比例和答對率。</p>
+              {assigns.length ? (
+                <div className="rows">
+                  {assigns.map((a) => (
+                    <div key={a.id}>
+                      <span>
+                        <Link className="link" href={`/teacher/assignments/${a.id}`}><b>{a.title}</b></Link><br />
+                        <span className="sub">{a.count} 題 · {a.due_at ? `${fmt(a.due_at)} 截止` : '沒有截止時間'}</span>
+                      </span>
+                      <span className="row-actions">
+                        <span className="sub num">繳交 {a.submitted}/{students.length}</span>
+                        <span className="sub num">平均 {a.avg === null ? '–' : `${a.avg}%`}</span>
+                        <Link className="btnlink" href={`/teacher/assignments/${a.id}`}>看結果</Link>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="empty">還沒有作業。按「出新作業」開始出題。</p>}
+            </div>
+          )}
         </div>
       )}
 
