@@ -159,3 +159,31 @@ grant execute on all functions in schema public to authenticated, service_role;
 
 -- 模擬題：存下 AI 出的題目，讓學生之後可以在「模擬題紀錄」重新打開
 alter table public.questions add column if not exists quiz jsonb;
+
+-- 作業：老師出題，學生繳交
+create table if not exists public.assignments (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references public.courses(id) on delete cascade,
+  title text not null,
+  description text not null default '',
+  due_at timestamptz,
+  items jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+create index if not exists assignments_course_idx on public.assignments(course_id);
+
+create table if not exists public.submissions (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references public.assignments(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  answers jsonb not null,
+  score int not null,
+  total int not null,
+  submitted_at timestamptz not null default now(),
+  unique (assignment_id, student_id)
+);
+
+-- 作業的讀寫都經過後端 API（service role）；前端不能直接讀，避免學生看到正確答案
+alter table public.assignments enable row level security;
+alter table public.submissions enable row level security;
+grant select, insert, update, delete on public.assignments, public.submissions to service_role;
